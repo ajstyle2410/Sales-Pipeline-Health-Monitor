@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deal Risk Alerts</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<header>
+    <strong>Sales Pipeline Health Monitor</strong>
+    <nav>
+        <a href="/index.html">Dashboard</a>
+        <a class="active" href="/risk-alerts.html">Risk Alerts</a>
+        <a href="/performance-insights.html">Performance Insights</a>
+        <a href="/forecast-monitoring.html">Forecast Monitoring</a>
+    </nav>
+</header>
+<main>
+    <h2>Deal Risk Alerts</h2>
+    <p class="note">Automated manager alerts for deals classified as At Risk or Critical.</p>
+    <div class="card">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Deal</th><th>Owner</th><th>Days in Stage</th><th>Days Since Activity</th><th>Score</th><th>Risk</th>
+            </tr>
+            </thead>
+            <tbody id="alertRows"></tbody>
+        </table>
+    </div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+(async function () {
+    const alerts = await fetchJson('/api/alerts');
+    document.getElementById('alertRows').innerHTML = alerts.map(a => `<tr>
+        <td>${a.dealName}</td>
+        <td>${a.owner}</td>
+        <td>${a.daysInCurrentStage}</td>
+        <td>${a.daysSinceLastActivity}</td>
+        <td>${a.healthScore}</td>
+        <td>${riskBadge(a.riskLevel)}</td>
+    </tr>`).join('');
+})();
+</script>
+</body>
+</html>

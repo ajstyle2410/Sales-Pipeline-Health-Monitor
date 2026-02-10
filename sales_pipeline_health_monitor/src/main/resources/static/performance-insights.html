@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sales Performance Insights</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<header>
+    <strong>Sales Pipeline Health Monitor</strong>
+    <nav>
+        <a href="/index.html">Dashboard</a>
+        <a href="/risk-alerts.html">Risk Alerts</a>
+        <a class="active" href="/performance-insights.html">Performance Insights</a>
+        <a href="/forecast-monitoring.html">Forecast Monitoring</a>
+    </nav>
+</header>
+<main>
+    <h2>Sales Performance Insights</h2>
+    <p class="note">Rep-level deal hygiene and update consistency from deal activity behavior.</p>
+    <div class="card">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Owner</th><th>Deals</th><th>Avg Health Score</th><th>Avg Days Since Activity</th><th>Needs Intervention</th>
+            </tr>
+            </thead>
+            <tbody id="insightRows"></tbody>
+        </table>
+    </div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+(async function () {
+    const deals = await fetchJson('/api/deals');
+    const grouped = Object.values(deals.reduce((acc, d) => {
+        const row = acc[d.owner] ?? { owner: d.owner, deals: 0, score: 0, inactivity: 0, needsIntervention: 0 };
+        row.deals += 1;
+        row.score += d.healthScore;
+        row.inactivity += d.daysSinceLastActivity;
+        if (d.riskLevel !== 'HEALTHY') row.needsIntervention += 1;
+        acc[d.owner] = row;
+        return acc;
+    }, {}));
+
+    document.getElementById('insightRows').innerHTML = grouped.map(r => `<tr>
+        <td>${r.owner}</td>
+        <td>${r.deals}</td>
+        <td>${(r.score / r.deals).toFixed(1)}</td>
+        <td>${(r.inactivity / r.deals).toFixed(1)}</td>
+        <td>${r.needsIntervention}</td>
+    </tr>`).join('');
+})();
+</script>
+</body>
+</html>

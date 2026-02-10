@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pipeline Health Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<header>
+    <strong>Sales Pipeline Health Monitor</strong>
+    <nav>
+        <a class="active" href="/index.html">Dashboard</a>
+        <a href="/risk-alerts.html">Risk Alerts</a>
+        <a href="/performance-insights.html">Performance Insights</a>
+        <a href="/forecast-monitoring.html">Forecast Monitoring</a>
+    </nav>
+</header>
+<main>
+    <h2>Pipeline Health Dashboard</h2>
+    <p class="note">Early risk detection focused on revenue decisions and explainable business rules.</p>
+
+    <section class="grid" id="summaryCards"></section>
+
+    <h3 class="section-title">Deal Health Overview</h3>
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Deal</th><th>Owner</th><th>Stage</th><th>Amount</th><th>Health</th><th>Risk</th>
+                </tr>
+            </thead>
+            <tbody id="dealRows"></tbody>
+        </table>
+    </div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+(async function () {
+    const summary = await fetchJson('/api/summary');
+    const deals = await fetchJson('/api/deals');
+
+    const cards = [
+        ['Total Active Deals', summary.totalDeals],
+        ['Pipeline Value', currency(summary.totalPipelineValue)],
+        ['Stagnation Ratio', `${summary.pipelineStagnationRatio}%`],
+        ['Revenue At Risk', currency(summary.revenueAtRisk)]
+    ];
+
+    document.getElementById('summaryCards').innerHTML = cards
+        .map(([label, value]) => `<div class="card"><h3>${label}</h3><div class="value">${value}</div></div>`)
+        .join('');
+
+    document.getElementById('dealRows').innerHTML = deals
+        .map(d => `<tr>
+            <td>${d.dealName}</td>
+            <td>${d.owner}</td>
+            <td>${d.stage}</td>
+            <td>${currency(d.amount)}</td>
+            <td>${d.healthScore}</td>
+            <td>${riskBadge(d.riskLevel)}</td>
+        </tr>`).join('');
+})();
+</script>
+</body>
+</html>
