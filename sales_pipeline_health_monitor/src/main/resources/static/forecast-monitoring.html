@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forecast Monitoring</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<header>
+    <strong>Sales Pipeline Health Monitor</strong>
+    <nav>
+        <a href="/index.html">Dashboard</a>
+        <a href="/risk-alerts.html">Risk Alerts</a>
+        <a href="/performance-insights.html">Performance Insights</a>
+        <a class="active" href="/forecast-monitoring.html">Forecast Monitoring</a>
+    </nav>
+</header>
+<main>
+    <h2>Forecast Monitoring</h2>
+    <p class="note">Quarterly projection confidence, forecast accuracy, and value concentration by risk.</p>
+    <section class="grid" id="forecastCards"></section>
+    <div class="card section-title">
+        <h3>Risk Distribution</h3>
+        <div id="riskStats"></div>
+    </div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+(async function () {
+    const summary = await fetchJson('/api/summary');
+    const cards = [
+        ['Forecast Accuracy', `${summary.forecastAccuracy}%`],
+        ['Projected Revenue', currency(summary.totalPipelineValue)],
+        ['Revenue At Risk', currency(summary.revenueAtRisk)],
+        ['Confidence Score', `${Math.max(0, 100 - summary.pipelineStagnationRatio).toFixed(1)}%`]
+    ];
+
+    document.getElementById('forecastCards').innerHTML = cards
+        .map(([label, value]) => `<div class="card"><h3>${label}</h3><div class="value">${value}</div></div>`)
+        .join('');
+
+    const riskStats = Object.entries(summary.dealsByRisk)
+        .map(([risk, count]) => `<p>${riskBadge(risk)}: <strong>${count}</strong> deals</p>`)
+        .join('');
+    document.getElementById('riskStats').innerHTML = riskStats;
+})();
+</script>
+</body>
+</html>
